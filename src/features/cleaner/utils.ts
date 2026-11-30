@@ -121,6 +121,9 @@ export function manualScript(
       if (item.note === ITEM_NOTE.APP_BUNDLE) {
         lines.push(`# ${t("manualAppBundle")}`);
       }
+      if (item.note === ITEM_NOTE.CLOSE_APP) {
+        lines.push(`# ${t("manualCloseApp")}`);
+      }
       lines.push(...commands);
     }
     blocks.push(lines.join("\n"));

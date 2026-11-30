@@ -168,9 +168,27 @@ SECTIONS="caches packages node-modules rust-target next-build docker vscode back
 
 # --- caches -----------------------------------------------------------------------------------
 C="$HOME/Library/Caches"
-for p in "$C/Google" "$C/net.imput.helium" "$C/com.spotify.client" "$C/Waterfox" "$C/Firefox" \
-         "$C/Steam" "$C/ms-playwright" "$C/dotslash" "$C/node-gyp" "$C/typescript" \
-         "$HOME/Library/Application Support/Google/GoogleUpdater" \
+# Every app's folder in ~/Library/Caches: the known ones always, any other from 50 MB (small
+# ones aren't worth a row). Never the system's (com.apple.*), nor Homebrew's, which
+# `brew cleanup` empties under Package managers. Updaters' downloads (VS Code's ShipIt,
+# Linear's updater: 2.6 GB that a fixed list missed) are noted "close-app": the app may be
+# writing there.
+KNOWN_CACHES=" Google net.imput.helium com.spotify.client Waterfox Firefox Steam ms-playwright dotslash node-gyp typescript "
+CACHE_MIN_KB=51200
+for p in "$C"/*; do
+  [ -d "$p" ] || continue
+  name="${p##*/}"
+  case "$name" in com.apple.* | Homebrew) continue ;; esac
+  case "$KNOWN_CACHES" in
+    *" $name "*) ;;
+    *) [ "$(du -sk "$p" 2>/dev/null | cut -f1)" -ge "$CACHE_MIN_KB" ] 2>/dev/null || continue ;;
+  esac
+  add_path "$p" caches
+  case "$name" in
+    *.ShipIt | *-updater | *.updater) [ -n "${I_NOTE[N - 1]}" ] || I_NOTE[N - 1]=close-app ;;
+  esac
+done
+for p in "$HOME/Library/Application Support/Google/GoogleUpdater" \
          "$HOME/Library/Application Support/Code/CachedExtensionVSIXs" \
          "$HOME/Library/Application Support/Code/Cache" \
          "$HOME/.gradle/caches"; do
@@ -379,7 +397,8 @@ manual_lines() {
 
 # --list: first line "free<TAB>bytes", then one line per item:
 #   item<TAB>id<TAB>section<TAB>kind<TAB>bytes<TAB>label<TAB>note<TAB>max     (bytes -1 = unknown;
-#   note: empty, or app-bundle = contains a .app and will be skipped; max: upper bound of an
+#   note: empty, app-bundle = contains a .app and will be skipped, or close-app = quit that app
+#   first (an updater's downloads); max: upper bound of an
 #   unknown size, -1 = none)
 #   each item line is followed by its manual<TAB>id<TAB>shell-line lines (to clean it by hand)
 # then the --dry-run report, one "log<TAB>line" per line (the app shows it as the output).
@@ -404,7 +423,7 @@ run_item() {
   local i=$1
   case "${I_KIND[i]}" in
     rm)
-      printf '  %-8s %s%s\n' "$(human "${I_BYTES[i]}")" "${I_LABEL[i]}" "$([ "${I_NOTE[i]}" = app-bundle ] && echo '  (contains an app, will be skipped)')"
+      printf '  %-8s %s%s\n' "$(human "${I_BYTES[i]}")" "${I_LABEL[i]}" "$(case "${I_NOTE[i]}" in app-bundle) echo '  (contains an app, will be skipped)' ;; close-app) echo '  (quit that app first)' ;; esac)"
       [ "$MODE" = dry ] || printf '%s\n' "${I_DATA[i]}" | remove_paths
       # codex keeps one folder per day; drop the ones the removal emptied
       [ "$MODE" = dry ] || [ "${I_ID[i]}" != sessions-codex ] || find "$CX/sessions" -mindepth 1 -type d -empty -delete
