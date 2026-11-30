@@ -45,6 +45,8 @@ export interface Dictionary {
   manualHeader: (count: number) => string;
   manualAppBundle: string;
   noteAppBundle: string;
+  manualCloseApp: string;
+  noteCloseApp: string;
   sizeUnknown: string;
   sizeAtMost: string;
   sectionCaches: string;

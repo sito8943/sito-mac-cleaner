@@ -17,4 +17,5 @@ export const KIND_ICON = {
 /** Texto del tooltip de cada aviso del script; uno desconocido no muestra icono. */
 export const NOTE_TEXT: Record<string, () => string> = {
   [ITEM_NOTE.APP_BUNDLE]: () => t("noteAppBundle"),
+  [ITEM_NOTE.CLOSE_APP]: () => t("noteCloseApp"),
 };

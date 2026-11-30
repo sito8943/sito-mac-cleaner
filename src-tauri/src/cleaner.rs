@@ -53,7 +53,8 @@ pub struct CleanItem {
     /// `None` cuando el script no puede estimar lo que libera (p. ej. `pnpm store prune`).
     pub bytes: Option<u64>,
     pub label: String,
-    /// Aviso del script: `None`, o "app-bundle" (contiene un .app y se saltará).
+    /// Aviso del script: `None`, "app-bundle" (contiene un .app y se saltará) o "close-app"
+    /// (descargas de un actualizador: cerrar esa app antes).
     pub note: Option<String>,
     /// Tope de lo que puede liberar cuando `bytes` es `None` (p. ej. el total del
     /// store antes de `pnpm store prune`); `None` si no hay.
