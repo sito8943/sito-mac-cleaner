@@ -25,6 +25,7 @@ import {
 import { UnstyledButton } from "@/shared/components/elements/UnstyledButton";
 import { Tabs, panelId, tabId } from "@/shared/components/elements/Tabs";
 import { classNames } from "@/shared/utils";
+import { useElementHeight } from "@/shared/hooks";
 import { AlertBanner } from "./components/AlertBanner";
 import { CleanLog } from "./components/CleanLog";
 import { DoomsdayButton } from "./components/DoomsdayButton";
@@ -82,6 +83,8 @@ export function Cleaner() {
   const [armed, setArmed] = useState(false);
   const [tab, setTab] = useState<CleanerTab>(CLEANER_TAB.MAIN);
   const [copied, setCopied] = useState(false);
+  // La barra fija va justo bajo la cabecera fija: necesita su alto.
+  const [headerRef, headerHeight] = useElementHeight<HTMLElement>();
 
   // La confirmación de "copiado" se apaga sola.
   useEffect(() => {
@@ -147,7 +150,8 @@ export function Cleaner() {
 
       {!trayEnabled ? <TrayConsent onAccept={enableTray} /> : null}
 
-      <header>
+      {/* Cabecera (título y recargar) fija arriba al desplazar la lista. */}
+      <header ref={headerRef}>
         <div>
           <h1>{t("appName")}</h1>
           <span className="status">
@@ -207,7 +211,7 @@ export function Cleaner() {
       {alert ? <AlertBanner /> : null}
 
       {/* Pestañas y, en Items, su barra: fijas arriba al desplazar la lista. */}
-      <div className="sticky-bar">
+      <div className="sticky-bar" style={{ top: headerHeight }}>
         <Tabs
           tabs={tabs}
           value={tab}
