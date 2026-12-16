@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-16
+
+### Added
+
+- Every app folder in `~/Library/Caches` of 50 MB or more is listed, not a
+  fixed list of ten (system `com.apple.*` and Homebrew's stay out). Updaters'
+  downloads get a "quit that app first" note. (3627a0a)
+- Go caches under Package managers, cleaned with `go clean -cache` and
+  `go clean -modcache` (the module cache is read-only, so `rm -rf` fails on it).
+  (e36d72f)
+
+### Changed
+
+- The header, with the refresh button, stays fixed at the top while scrolling,
+  above the tabs. (040c7b2)
+
 ## [0.6.0] - 2026-11-23
 
 ### Added
@@ -97,6 +113,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - English and Spanish UI for the window and tray menu.
 - macOS DMG builds and Homebrew cask publishing workflows.
 
+[0.7.0]: https://github.com/sito8943/sito-mac-cleaner/releases/tag/v0.7.0
 [0.6.0]: https://github.com/sito8943/sito-mac-cleaner/releases/tag/v0.6.0
 [0.5.0]: https://github.com/sito8943/sito-mac-cleaner/releases/tag/v0.5.0
 [0.4.0]: https://github.com/sito8943/sito-mac-cleaner/releases/tag/v0.4.0
