@@ -12,7 +12,16 @@
   justify-content: center;
 }
 
+/* Fija arriba al desplazar (el scroll es de .AppLayout); .sticky-bar se pega
+   justo debajo (su `top` es el alto de esta). El fondo tapa la lista. */
 .Cleaner > header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  /* El padding cubre el hueco al pegarse; el margen negativo lo compensa. */
+  margin-block: calc(-1 * var(--space-2));
+  padding-block: var(--space-2);
+  background: var(--color-background-app);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;

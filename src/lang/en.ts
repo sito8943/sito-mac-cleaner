@@ -55,6 +55,9 @@ export const en: Dictionary = {
     "Contains an app: needs App Management permission for the terminal (or delete it from Finder).",
   noteAppBundle:
     "Contains an app: macOS only lets it be deleted with the App Management permission, so it will be skipped. Remove it from Finder or grant the permission in System Settings > Privacy & Security.",
+  manualCloseApp: "An updater's downloads: quit that app first.",
+  noteCloseApp:
+    "An updater's downloads (VS Code, Linear…): quit that app before cleaning, in case it is writing here.",
   sizeUnknown: "The script can't estimate how much this frees",
   sizeAtMost:
     "Total size of the store: prune only frees what no project uses, so it frees this much at most",
