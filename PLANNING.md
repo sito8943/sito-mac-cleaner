@@ -9,13 +9,13 @@ parte de lo que se podía borrar. Tamaños medidos ese día en el Mac del autor.
 Hoy `cli/disk-clean` solo mira 10 subcarpetas fijas (Google, Helium, Spotify, Waterfox, Firefox,
 Steam, ms-playwright, dotslash, node-gyp, typescript). De 4.2 GB solo vio ~1.1 GB.
 
-- [ ] Recorrer cada subcarpeta de `~/Library/Caches` de más de 50 MB, salvo `com.apple.*`
+- [x] Recorrer cada subcarpeta de `~/Library/Caches` de más de 50 MB, salvo `com.apple.*`
       (del sistema). La lista fija queda solo para rutas fuera de `Caches` (GoogleUpdater, Code,
       `.gradle/caches`).
-- [ ] Actualizadores (`*.ShipIt`, `*-updater`): nota "cierra la app antes". Medido:
+- [x] Actualizadores (`*.ShipIt`, `*-updater`): nota "cierra la app antes". Medido:
       `com.microsoft.VSCode.ShipIt` 2.2 GB, `@lineardesktop-updater` 430 MB (descargas de
       actualizaciones ya instaladas).
-- [ ] Otras que no veía: `pip` 72 MB, `Homebrew` 65 MB (mejor `brew cleanup --prune=all`, ver
+- [x] Otras que no veía (entran solas si pasan de 50 MB; Homebrew queda en `brew cleanup`): `pip` 72 MB, `Homebrew` 65 MB (mejor `brew cleanup --prune=all`, ver
       paquetes), `pnpm` 43 MB, y las de apps propias (`sito-editor` 87 MB, `sito-file-browser`
       52 MB).
 

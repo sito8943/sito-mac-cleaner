@@ -55,6 +55,9 @@ export const es: Dictionary = {
     "Contiene una app: la terminal necesita el permiso Gestión de apps (o bórralo desde el Finder).",
   noteAppBundle:
     "Contiene una app: macOS solo deja borrarla con el permiso de Gestión de apps, así que se saltará. Bórrala desde Finder o da el permiso en Ajustes del Sistema > Privacidad y seguridad.",
+  manualCloseApp: "Descargas de un actualizador: cierra esa app antes.",
+  noteCloseApp:
+    "Descargas de un actualizador (VS Code, Linear…): cierra esa app antes de limpiar, por si está escribiendo aquí.",
   sizeUnknown: "El script no puede estimar cuánto libera",
   sizeAtMost:
     "Tamaño total del store: el prune solo borra lo que ningún proyecto usa, así que libera como mucho esto",

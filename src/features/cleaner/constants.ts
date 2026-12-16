@@ -21,6 +21,8 @@ export const COPIED_FEEDBACK_MS = 1500;
 export const ITEM_NOTE = {
   /** Contiene un .app: macOS exige el permiso de Gestión de apps y se salta. */
   APP_BUNDLE: "app-bundle",
+  /** Descargas de un actualizador: conviene cerrar esa app antes. */
+  CLOSE_APP: "close-app",
 } as const;
 
 // Claves de sección que imprime cli/disk-clean (SECTIONS en el script).
