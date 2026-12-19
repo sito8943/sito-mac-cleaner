@@ -23,22 +23,26 @@ de los dos, inglés).
 
 ## Qué limpia
 
-| Sección               | Qué hace                                                                                                                                                                                       |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cachés de apps        | Cada carpeta de `~/Library/Caches` de 50 MB o más (menos `com.apple.*` y Homebrew), más Gradle, Android, VS Code y `~/.cache` (menos corepack). Las de actualizadores avisan de cerrar la app. |
-| Gestores de paquetes  | `pnpm store prune` (uno por cada versión de store), `npm`/`yarn`/`composer` cache, `brew cleanup`, registro de cargo, toolchains de rustup que no son la default, `~/.m2`.                     |
-| node_modules          | Cada `node_modules` bajo `~/Documents`, una fila por proyecto. `pnpm install` los recupera.                                                                                                    |
-| Builds de Tauri/Rust  | Cada `target/` junto a un `Cargo.toml` (todos los `src-tauri/target`). `cargo build` los recupera.                                                                                             |
-| Builds de Next.js     | Cada `.next/` junto a un `package.json` bajo `~/Documents`. `next build` los recupera.                                                                                                         |
-| Docker                | Imágenes sin usar, caché de build y volúmenes anónimos. Los volúmenes con nombre se conservan.                                                                                                 |
-| VS Code               | Versiones viejas de extensiones; conserva la más nueva.                                                                                                                                        |
-| Backups del VPS       | `~/Backups/sito-vps/<proyecto>`: conserva los 7 días más recientes según la fecha del nombre de archivo.                                                                                       |
-| Sesiones Claude/Codex | Sesiones de Claude Code y Codex sin tocar en 14 días. La memoria de Claude nunca se toca.                                                                                                      |
-| Papelera              | Vacía `~/.Trash` con Finder (la primera vez macOS pide permiso para controlarlo).                                                                                                              |
-| Apps de chat          | Solo informa del tamaño de WhatsApp y Telegram; eso se limpia desde cada app.                                                                                                                  |
-| Carpetas grandes      | Solo informa: imagen de disco de Docker (`Docker.raw`), Android SDK, emuladores y `~/Downloads`.                                                                                               |
+| Sección                 | Qué hace                                                                                                                                                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cachés de apps          | Cada carpeta de `~/Library/Caches` de 50 MB o más (menos `com.apple.*` y Homebrew), más Gradle, Android, VS Code y `~/.cache` (menos corepack). Las de actualizadores avisan de cerrar la app.                                            |
+| Gestores de paquetes    | `pnpm store prune` (uno por cada versión de store), `npm`/`yarn`/`composer` cache, `brew cleanup`, registro de cargo, toolchains de rustup que no son la default, `~/.m2`.                                                                |
+| Datos de apps           | Caché de webviews de VS Code, `workspaceStorage` de carpetas que ya no existen, caché y versiones viejas de Discord y Battle.net, Chrome-headless de Puppeteer, VM de Claude desktop (sin marcar). Se salta mientras la app esté abierta. |
+| Restos de desinstalados | `SharedCache` de EVE Online, carpetas de `steamapps/common` sin manifiesto (sin marcar; solo con `--only`). Carpetas de juegos de Blizzard con solo `BlizzardBrowser.app`: solo informa.                                                  |
+| node_modules            | Cada `node_modules` bajo `~/Documents`, una fila por proyecto. `pnpm install` los recupera.                                                                                                                                               |
+| Builds de Tauri/Rust    | Cada `target/` junto a un `Cargo.toml` (todos los `src-tauri/target`). `cargo build` los recupera.                                                                                                                                        |
+| Builds de Next.js       | Cada `.next/` junto a un `package.json` bajo `~/Documents`. `next build` los recupera.                                                                                                                                                    |
+| Docker                  | Imágenes sin usar, caché de build y volúmenes anónimos. Los volúmenes con nombre se conservan.                                                                                                                                            |
+| VS Code                 | Versiones viejas de extensiones; conserva la más nueva.                                                                                                                                                                                   |
+| Backups del VPS         | `~/Backups/sito-vps/<proyecto>`: conserva los 7 días más recientes según la fecha del nombre de archivo.                                                                                                                                  |
+| Sesiones Claude/Codex   | Sesiones de Claude Code y Codex sin tocar en 14 días. La memoria de Claude nunca se toca.                                                                                                                                                 |
+| Papelera                | Vacía `~/.Trash` con Finder (la primera vez macOS pide permiso para controlarlo).                                                                                                                                                         |
+| Datos de navegador      | Solo informa: Service Worker y File System de Chrome/Helium, `storage/` de Firefox. Se borran desde el navegador.                                                                                                                         |
+| Juegos instalados       | Solo informa del tamaño de cada juego de Steam.                                                                                                                                                                                           |
+| Apps de chat            | Solo informa del tamaño de WhatsApp y Telegram; eso se limpia desde cada app.                                                                                                                                                             |
+| Carpetas grandes        | Solo informa: `Docker.raw`, Android SDK, emuladores, `~/Downloads`, VMs de VMware y el total de `~/Library/Application Support`. El Almacenamiento de macOS cuenta las primeras en «Documentos» y Application Support en «Aplicaciones».  |
 
-Nunca toca `~/Virtual Machines.localized`. Una sección que no aplica a tu Mac
+Nunca toca `~/Virtual Machines.localized` (solo mide su tamaño). Una sección que no aplica a tu Mac
 (sin Docker, sin backups…) simplemente no aparece.
 
 > **Ojo:** la limpieza borra de verdad. Revisa lo marcado antes de pulsar el

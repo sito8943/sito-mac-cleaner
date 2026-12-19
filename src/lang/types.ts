@@ -47,6 +47,8 @@ export interface Dictionary {
   noteAppBundle: string;
   manualCloseApp: string;
   noteCloseApp: string;
+  manualConfirm: string;
+  noteConfirm: string;
   sizeUnknown: string;
   sizeAtMost: string;
   sectionCaches: string;
@@ -59,6 +61,10 @@ export interface Dictionary {
   sectionBackups: string;
   sectionSessions: string;
   sectionTrash: string;
+  sectionApps: string;
+  sectionOrphans: string;
+  sectionBrowser: string;
+  sectionGames: string;
   sectionChat: string;
   sectionLarge: string;
   sectionReboot: string;

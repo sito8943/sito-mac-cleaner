@@ -18,4 +18,5 @@ export const KIND_ICON = {
 export const NOTE_TEXT: Record<string, () => string> = {
   [ITEM_NOTE.APP_BUNDLE]: () => t("noteAppBundle"),
   [ITEM_NOTE.CLOSE_APP]: () => t("noteCloseApp"),
+  [ITEM_NOTE.CONFIRM]: () => t("noteConfirm"),
 };

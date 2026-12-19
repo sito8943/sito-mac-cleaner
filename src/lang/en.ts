@@ -55,9 +55,12 @@ export const en: Dictionary = {
     "Contains an app: needs App Management permission for the terminal (or delete it from Finder).",
   noteAppBundle:
     "Contains an app: macOS only lets it be deleted with the App Management permission, so it will be skipped. Remove it from Finder or grant the permission in System Settings > Privacy & Security.",
-  manualCloseApp: "An updater's downloads: quit that app first.",
+  manualCloseApp: "The app may be writing here: quit it first.",
   noteCloseApp:
-    "An updater's downloads (VS Code, Linear…): quit that app before cleaning, in case it is writing here.",
+    "The app may be writing here (VS Code, Discord, an updater…): quit it before cleaning. App data is skipped while its app runs.",
+  manualConfirm: "Check it first: costly to get back, or a guessed leftover.",
+  noteConfirm:
+    "Not ticked by default: costly to get back (downloaded again) or a leftover the script guessed. Check it before cleaning.",
   sizeUnknown: "The script can't estimate how much this frees",
   sizeAtMost:
     "Total size of the store: prune only frees what no project uses, so it frees this much at most",
@@ -73,8 +76,14 @@ export const en: Dictionary = {
   sectionBackups: "VPS backups",
   sectionSessions: "Claude Code and Codex sessions",
   sectionTrash: "Trash (emptied through Finder)",
+  sectionApps: "App data that comes back on its own (quit the app first)",
+  sectionOrphans: "Leftovers of uninstalled apps and games (check first)",
+  sectionBrowser:
+    "Browser site data (size only; clear it from the browser's settings)",
+  sectionGames: "Installed games (size only; uninstall from the launcher)",
   sectionChat: "Chat apps (size only; clean them from the app)",
-  sectionLarge: "Large folders (size only; review them by hand)",
+  sectionLarge:
+    "Large folders (size only). macOS Storage counts these under Documents, and Application Support under Applications",
   sectionReboot: "Freed only by restarting the Mac (swap and temporary files)",
   dismiss: "Close",
   errorScriptNotFound: "Can't find disk-clean inside the app.",

@@ -7,7 +7,7 @@
 #   --keep-days N     newest N backup days to keep per ~/Backups/sito-vps project (default 7)
 #   --session-days N  delete Claude Code / Codex sessions untouched for N days (default 14)
 #   --projects DIR    where to look for node_modules, Rust target/ and Next.js .next/ folders (default ~/Documents)
-# Never touches ~/Virtual Machines.localized.
+# Never touches ~/Virtual Machines.localized (only its size is shown).
 #
 # Must stay bash 3.2 compatible (no associative arrays, no mapfile): the app runs it with
 # /bin/bash, and the shebang may resolve to it too.
@@ -104,11 +104,24 @@ human() {
 #   kind info -> shown only, never cleaned
 # ---------------------------------------------------------------------------------------------
 N=0
+# Set around add/add_paths calls:
+#   APP=Name    the data belongs to /Applications/Name.app: noted close-app, and skipped at clean
+#               time while that app is running
+#   CONFIRM=1   costly to get back or a guess (orphans): noted confirm, unticked in the app and
+#               left out of a plain run; cleaned only when named with --only
+APP=""
+CONFIRM=""
 add() { # add ID SECTION KIND BYTES LABEL DATA [NOTE] [MAX]
   # MAX: upper bound when BYTES is unknown (-1), e.g. a pnpm store's total size before prune
-  I_ID[N]="$1"; I_SEC[N]="$2"; I_KIND[N]="$3"; I_BYTES[N]="$4"; I_LABEL[N]="$5"; I_DATA[N]="$6"; I_NOTE[N]="${7:-}"; I_MAX[N]="${8:--1}"
+  local note="${7:-}"
+  if [ -z "$note" ] && [ "$3" != info ]; then
+    if [ -n "$CONFIRM" ]; then note=confirm; elif [ -n "$APP" ]; then note=close-app; fi
+  fi
+  I_ID[N]="$1"; I_SEC[N]="$2"; I_KIND[N]="$3"; I_BYTES[N]="$4"; I_LABEL[N]="$5"; I_DATA[N]="$6"; I_NOTE[N]="$note"; I_MAX[N]="${8:--1}"
+  I_APP[N]="$APP"
   N=$((N + 1))
 }
+app_running() { pgrep -f "/$1.app/Contents/MacOS" >/dev/null 2>&1; }
 
 # macOS (Sequoia+) only lets apps with the App Management permission delete a .app bundle;
 # without it rm waits forever on a prompt that often never shows. Such paths are skipped with
@@ -160,12 +173,16 @@ section_title() {
     backups) echo "VPS backups (keep newest $KEEP_DAYS days per project)" ;;
     sessions) echo "Claude Code + Codex sessions (older than $SESSION_DAYS days)" ;;
     trash) echo "Trash" ;;
+    apps) echo "App data that comes back on its own (quit the app first; skipped while it runs)" ;;
+    orphans) echo "Leftovers of uninstalled apps and games (cleaned only when named with --only)" ;;
+    browser) echo "Browser site data (size only; clear it from the browser's settings)" ;;
+    games) echo "Installed games (size only; uninstall them from their launcher)" ;;
     chat) echo "Chat apps (size only, never deleted; clear media from the app)" ;;
-    large) echo "Large folders (size only, never deleted; review them by hand)" ;;
+    large) echo "Large folders (size only, never deleted). macOS Storage counts these under Documents and ~/Library/Application Support under Applications" ;;
     reboot) echo "Freed only by restarting the Mac (size only, never deleted)" ;;
   esac
 }
-SECTIONS="caches packages node-modules rust-target next-build docker vscode backups sessions trash chat large reboot"
+SECTIONS="caches packages apps orphans node-modules rust-target next-build docker vscode backups sessions trash browser games chat large reboot"
 
 # --- caches -----------------------------------------------------------------------------------
 C="$HOME/Library/Caches"
@@ -381,6 +398,115 @@ else
   add trash trash cmd -1 "$(tilde "$T")" "$EMPTY_TRASH"
 fi
 
+# --- app data (~/Library/Application Support) ------------------------------------------------
+AS="$HOME/Library/Application Support"
+MIN_BYTES=$((50 * 1024 * 1024))
+# old_versions DIR GLOB: every match but the highest version, one per line
+old_versions() { ls -d "$1"/$2 2>/dev/null | sort -V | sed '$d'; }
+# add_list ID SECTION LABEL LIST: LIST = newline-separated paths (an argument, not stdin: the
+# last command of a pipe runs in a subshell, and its add would be lost)
+add_list() {
+  local id="$1" sec="$2" label="$3" list="$4"
+  [ -n "$list" ] || return 0
+  add "$id" "$sec" rm "$(printf '%s\n' "$list" | bytes_of_list)" "$label" "$list"
+}
+
+# Claude desktop's sandbox VM: downloaded again when needed, but it is ~11 GB, so not by default
+APP=Claude CONFIRM=1
+add_paths claude-vm apps "~/Library/Application Support/Claude/vm_bundles/claudevm.bundle (Claude desktop's sandbox VM; downloaded again, ~11 GB)" \
+  "$AS/Claude/vm_bundles/claudevm.bundle"
+CONFIRM=""
+
+APP="Visual Studio Code"
+add_list vscode-webstorage apps "~/Library/Application Support/Code/WebStorage/*/CacheStorage (extension webview cache)" \
+  "$(ls -d "$AS"/Code/WebStorage/*/CacheStorage 2>/dev/null)"
+# workspaceStorage: only the entries whose folder or .code-workspace no longer exists (remote and
+# untitled workspaces are kept). globalStorage and History are never touched.
+WS="$AS/Code/User/workspaceStorage"
+if [ -d "$WS" ]; then
+  ws_orphans="$(for f in "$WS"/*/workspace.json; do
+    [ -f "$f" ] || continue
+    uri="$(sed -nE 's/.*"(folder|workspace)"[[:space:]]*:[[:space:]]*"file:\/\/([^"]*)".*/\2/p' "$f" | head -1)"
+    [ -n "$uri" ] || continue
+    [ -e "$(printf '%b' "${uri//%/\\x}")" ] || printf '%s\n' "${f%/workspace.json}"
+  done)"
+  n=$(printf '%s' "$ws_orphans" | grep -c .)
+  add_list vscode-workspaces apps "~/Library/Application Support/Code/User/workspaceStorage ($n folders that no longer exist)" \
+    "$ws_orphans"
+fi
+
+APP=Discord
+add_path "$AS/discord/Cache" apps
+add_list discord-old apps "~/Library/Application Support/discord (old app-* versions; keeps the newest)" \
+  "$(old_versions "$AS/discord" 'app-*')"
+
+APP=Battle.net
+add_list battlenet-old apps "~/Library/Application Support/Battle.net/Versions (old builds; keeps the newest)" \
+  "$(old_versions "$AS/Battle.net/Versions" 'Battle.net.*')"
+add_path "$AS/Battle.net/BrowserCaches" apps
+add_path "$AS/Battle.net/Cache" apps
+APP=""
+
+# Puppeteer/Playwright's headless Chrome: downloaded again on the next run
+add_path "$AS/Google/Chrome-headless" apps
+
+# --- orphans (unticked; confirm) --------------------------------------------------------------
+CONFIRM=1
+# EVE Online leaves its 4-5 GB SharedCache behind when uninstalled
+if [ -d "$AS/EVE Online/SharedCache" ] && ! ls /Applications 2>/dev/null | grep -qi '^eve'; then
+  add_paths eve-cache orphans "~/Library/Application Support/EVE Online/SharedCache (EVE is not installed)" \
+    "$AS/EVE Online/SharedCache"
+fi
+# Steam: a steamapps/common folder no appmanifest_*.acf names as its installdir is a leftover
+ST="$AS/Steam/steamapps"
+if [ -d "$ST/common" ]; then
+  steam_installed="$(sed -n 's/.*"installdir"[[:space:]]*"\(.*\)".*/\1/p' "$ST"/appmanifest_*.acf 2>/dev/null)"
+  for d in "$ST"/common/*/; do
+    d="${d%/}"
+    [ -d "$d" ] || continue
+    printf '%s\n' "$steam_installed" | grep -qxF "${d##*/}" && continue
+    add_paths "steam-orphan-$(slug "${d##*/}")" orphans "$(tilde "$d") (no Steam game installs here)" "$d"
+  done
+  CONFIRM=""
+  for m in "$ST"/appmanifest_*.acf; do
+    [ -f "$m" ] || continue
+    name="$(sed -n 's/.*"name"[[:space:]]*"\(.*\)".*/\1/p' "$m" | head -1)"
+    dir="$(sed -n 's/.*"installdir"[[:space:]]*"\(.*\)".*/\1/p' "$m" | head -1)"
+    [ -n "$dir" ] && [ -d "$ST/common/$dir" ] || continue
+    add "steam-$(slug "$dir")" games info "$(bytes_of "$ST/common/$dir")" "$name (Steam)" ""
+  done
+fi
+CONFIRM=""
+# Blizzard: a game folder in /Applications left with only BlizzardBrowser.app after uninstall.
+# It holds an .app (macOS needs App Management to delete it), so it is only reported.
+for d in /Applications/*/; do
+  d="${d%/}"
+  case "$d" in *.app) continue ;; esac
+  [ -d "$d/BlizzardBrowser.app" ] || continue
+  [ -z "$(ls "$d" | grep '\.app$' | grep -vx 'BlizzardBrowser.app')" ] || continue
+  add "blizzard-orphan-$(slug "${d##*/}")" orphans info "$(bytes_of "$d")" \
+    "$d (leftover of an uninstalled Blizzard game; move it to the Trash from Finder)" ""
+done
+
+# --- browser site data (info only) ------------------------------------------------------------
+# Service workers, File System API and Firefox's storage/ are site data: deleting them logs out
+# of sites and drops offline data, so the browser should clear them.
+for b in "Chrome:Google/Chrome" "Helium:net.imput.helium"; do
+  for prof in "$AS/${b#*:}"/Default "$AS/${b#*:}"/Profile\ *; do
+    [ -d "$prof" ] || continue
+    for part in "Service Worker" "File System"; do
+      sz="$(bytes_of "$prof/$part")"
+      [ "$sz" -ge "$MIN_BYTES" ] && add "browser-$(slug "$prof/$part")" browser info "$sz" \
+        "${b%%:*}: $(tilde "$prof/$part")" ""
+    done
+  done
+done
+for st in "$AS"/Firefox/Profiles/*/storage; do
+  [ -d "$st" ] || continue
+  sz="$(bytes_of "$st")"
+  [ "$sz" -ge "$MIN_BYTES" ] && add "browser-$(slug "$st")" browser info "$sz" "Firefox: $(tilde "$st")" ""
+done
+
 # --- chat apps (info only) --------------------------------------------------------------------
 G="$HOME/Library/Group Containers"
 for app in "WhatsApp:group.net.whatsapp.WhatsApp.shared" "Telegram:6N38VWS5BX.ru.keepcoder.Telegram"; do
@@ -402,6 +528,9 @@ avd_bytes="$(bytes_of "$HOME/.android/avd")"
 [ "$avd_bytes" -gt 0 ] && add android-avd large info "$avd_bytes" \
   "Android emulators (~/.android/avd; delete unused ones in Android Studio > Device Manager)" ""
 [ -d "$HOME/Downloads" ] && add downloads large info "$(bytes_of "$HOME/Downloads")" "~/Downloads" ""
+VMS="$HOME/Virtual Machines.localized"
+[ -d "$VMS" ] && add vmware-vms large info "$(bytes_of "$VMS")" "VMware virtual machines ($(tilde "$VMS"); never touched)" ""
+add app-support large info "$(bytes_of "$AS")" "~/Library/Application Support (all apps' data; macOS Storage counts it under Applications)" ""
 
 # --- freed on restart (info only) -------------------------------------------------------------
 # macOS only gives this space back on reboot: swap files (/System/Volumes/VM) are dropped at
@@ -411,6 +540,9 @@ avd_bytes="$(bytes_of "$HOME/.android/avd")"
 swap_total="$(sysctl -n vm.swapusage 2>/dev/null | sed -n 's/.*total = \([0-9.]*[KMGT]\).*/\1/p')"
 [ -n "$swap_total" ] && add reboot-swap reboot info "$(to_bytes "$swap_total" 1024)" \
   "swap files (/System/Volumes/VM)" ""
+snapshots=$(tmutil listlocalsnapshots / 2>/dev/null | grep -c 'com.apple')
+[ "$snapshots" -gt 0 ] && add reboot-snapshots reboot info -1 \
+  "$snapshots Time Machine local snapshots (macOS frees them when space runs low; tmutil listlocalsnapshots /)" ""
 tmp_bytes="$(bytes_of /private/tmp)"
 [ "$tmp_bytes" -gt 0 ] && add reboot-tmp reboot info "$tmp_bytes" "/private/tmp" ""
 if [ -n "${TMPDIR:-}" ] && [ -d "$TMPDIR" ]; then
@@ -455,9 +587,13 @@ if [ "$MODE" = list ]; then
   LIST_LOG=1
 fi
 
-selected() {
-  [ -z "$ONLY" ] && return 0
-  case "$ONLY" in *",$1,"*) return 0 ;; *) return 1 ;; esac
+selected() { # selected INDEX
+  if [ -z "$ONLY" ]; then
+    # a plain run never cleans a confirm item; a dry run still shows it
+    [ "$MODE" = dry ] || [ "${I_NOTE[$1]}" != confirm ]
+    return
+  fi
+  case "$ONLY" in *",${I_ID[$1]},"*) return 0 ;; *) return 1 ;; esac
 }
 
 # terminal suffix for an item note. A function, not an inline $(case ...): bash 3.2 reads the
@@ -466,6 +602,7 @@ note_suffix() {
   case "$1" in
     app-bundle) echo '  (contains an app, will be skipped)' ;;
     close-app) echo '  (quit that app first)' ;;
+    confirm) echo '  (cleaned only when named with --only)' ;;
   esac
 }
 
@@ -474,6 +611,10 @@ run_item() {
   case "${I_KIND[i]}" in
     rm)
       printf '  %-8s %s%s\n' "$(human "${I_BYTES[i]}")" "${I_LABEL[i]}" "$(note_suffix "${I_NOTE[i]}")"
+      if [ "$MODE" != dry ] && [ -n "${I_APP[i]}" ] && app_running "${I_APP[i]}"; then
+        printf '    ! skipped: quit %s first, it is running\n' "${I_APP[i]}"
+        return
+      fi
       [ "$MODE" = dry ] || printf '%s\n' "${I_DATA[i]}" | remove_paths
       # codex keeps one folder per day; drop the ones the removal emptied
       [ "$MODE" = dry ] || [ "${I_ID[i]}" != sessions-codex ] || find "$CX/sessions" -mindepth 1 -type d -empty -delete
@@ -498,7 +639,7 @@ report() {
     printed=0
     i=0
     while [ $i -lt $N ]; do
-      if [ "${I_SEC[i]}" = "$sec" ] && selected "${I_ID[i]}"; then
+      if [ "${I_SEC[i]}" = "$sec" ] && selected $i; then
         [ $printed -eq 1 ] || { printf '\n== %s\n' "$(section_title "$sec")"; printed=1; }
         run_item $i
       fi
@@ -507,6 +648,7 @@ report() {
   done
   echo
   echo "Free after: $(human "$(free_bytes)")"
+  [ "$MODE" = dry ] || echo "(free space can lag behind: APFS purgeable space and Time Machine local snapshots, see tmutil listlocalsnapshots /)"
 }
 
 if [ -n "${LIST_LOG:-}" ]; then
