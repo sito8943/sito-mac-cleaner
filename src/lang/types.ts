@@ -60,6 +60,7 @@ export interface Dictionary {
   sectionSessions: string;
   sectionTrash: string;
   sectionChat: string;
+  sectionLarge: string;
   sectionReboot: string;
   dismiss: string;
   errorScriptNotFound: string;

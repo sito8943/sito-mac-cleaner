@@ -74,6 +74,7 @@ export const en: Dictionary = {
   sectionSessions: "Claude Code and Codex sessions",
   sectionTrash: "Trash (emptied through Finder)",
   sectionChat: "Chat apps (size only; clean them from the app)",
+  sectionLarge: "Large folders (size only; review them by hand)",
   sectionReboot: "Freed only by restarting the Mac (swap and temporary files)",
   dismiss: "Close",
   errorScriptNotFound: "Can't find disk-clean inside the app.",

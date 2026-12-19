@@ -38,6 +38,7 @@ export const SECTION = {
   SESSIONS: "sessions",
   TRASH: "trash",
   CHAT: "chat",
+  LARGE: "large",
   REBOOT: "reboot",
 } as const;
 

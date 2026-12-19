@@ -40,7 +40,7 @@ done
 # dirs so `has npm/brew/docker` finds the same tools a terminal does; appending keeps a
 # terminal's own order untouched.
 add_path_dir() { [ -d "$1" ] && case ":$PATH:" in *":$1:"*) ;; *) PATH="$PATH:$1" ;; esac; }
-for d in /opt/homebrew/bin /usr/local/bin "$HOME/Library/pnpm" "$HOME/.local/bin" \
+for d in /opt/homebrew/bin /usr/local/bin "$HOME/Library/pnpm" "$HOME/.local/bin" "$HOME/.cargo/bin" \
          "$HOME/Library/Application Support/Herd/bin" /Applications/Docker.app/Contents/Resources/bin; do
   add_path_dir "$d"
 done
@@ -161,10 +161,11 @@ section_title() {
     sessions) echo "Claude Code + Codex sessions (older than $SESSION_DAYS days)" ;;
     trash) echo "Trash" ;;
     chat) echo "Chat apps (size only, never deleted; clear media from the app)" ;;
+    large) echo "Large folders (size only, never deleted; review them by hand)" ;;
     reboot) echo "Freed only by restarting the Mac (size only, never deleted)" ;;
   esac
 }
-SECTIONS="caches packages node-modules rust-target next-build docker vscode backups sessions trash chat reboot"
+SECTIONS="caches packages node-modules rust-target next-build docker vscode backups sessions trash chat large reboot"
 
 # --- caches -----------------------------------------------------------------------------------
 C="$HOME/Library/Caches"
@@ -191,7 +192,8 @@ done
 for p in "$HOME/Library/Application Support/Google/GoogleUpdater" \
          "$HOME/Library/Application Support/Code/CachedExtensionVSIXs" \
          "$HOME/Library/Application Support/Code/Cache" \
-         "$HOME/.gradle/caches"; do
+         "$HOME/.gradle/caches" \
+         "$HOME/.android/cache"; do
   add_path "$p" caches
 done
 # keep ~/.cache/node/corepack: it holds the yarn/pnpm binaries the corepack shims run;
@@ -255,6 +257,23 @@ if has brew; then
   add brew-cleanup packages cmd "$([ -n "$brew_free" ] && to_bytes "$brew_free" 1024 || echo 0)" \
     "brew cleanup -s --prune=all" "brew cleanup -s --prune=all"
 fi
+
+# cargo: downloaded .crate files and their unpacked sources; cargo fetches them again on the
+# next build. The index and git/db are kept (re-cloning them is the slow part).
+add_paths cargo-registry packages "~/.cargo/registry (cache + src; cargo re-downloads crates)" \
+  "$HOME/.cargo/registry/cache" "$HOME/.cargo/registry/src"
+# rustup: every toolchain but the default/active one, uninstalled through rustup itself
+if has rustup; then
+  while IFS= read -r line; do
+    case "$line" in "" | *"(default"* | *"(active"* | *"default)"*) continue ;; esac
+    tc="${line%% *}"
+    add "rustup-$(slug "$tc")" packages cmd "$(bytes_of "${RUSTUP_HOME:-$HOME/.rustup}/toolchains/$tc")" \
+      "rustup toolchain uninstall $tc" "rustup toolchain uninstall $tc"
+  done < <(rustup toolchain list 2>/dev/null)
+fi
+# Maven: local repository and wrapper distributions, both downloaded again on the next build
+add_path "$HOME/.m2/repository" packages
+add_path "$HOME/.m2/wrapper" packages
 
 # --- project build folders -------------------------------------------------------------------
 # One item per node_modules, per Rust target/ (a target/ next to a Cargo.toml: every Tauri
@@ -368,6 +387,21 @@ for app in "WhatsApp:group.net.whatsapp.WhatsApp.shared" "Telegram:6N38VWS5BX.ru
   d="$G/${app#*:}"
   [ -d "$d" ] && add "chat-${app%%:*}" chat info "$(bytes_of "$d")" "${app%%:*}" ""
 done
+
+# --- large folders (info only) ----------------------------------------------------------------
+# Big, but not safe to delete blindly: shown so the space is accounted for.
+# Docker.raw is sparse: du gives the blocks really used, not its nominal size. Deleting it wipes
+# every image and volume; Docker Desktop shrinks it (Settings > Resources > Disk usage limit).
+DOCKER_RAW="$HOME/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw"
+[ -f "$DOCKER_RAW" ] && add docker-raw large info "$(bytes_of "$DOCKER_RAW")" \
+  "Docker disk image ($(tilde "$DOCKER_RAW"); shrink it from Docker Desktop > Settings > Resources)" ""
+ANDROID_SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+[ -d "$ANDROID_SDK" ] && add android-sdk large info "$(bytes_of "$ANDROID_SDK")" \
+  "Android SDK ($(tilde "$ANDROID_SDK"); remove old platforms and system images in Android Studio > SDK Manager)" ""
+avd_bytes="$(bytes_of "$HOME/.android/avd")"
+[ "$avd_bytes" -gt 0 ] && add android-avd large info "$avd_bytes" \
+  "Android emulators (~/.android/avd; delete unused ones in Android Studio > Device Manager)" ""
+[ -d "$HOME/Downloads" ] && add downloads large info "$(bytes_of "$HOME/Downloads")" "~/Downloads" ""
 
 # --- freed on restart (info only) -------------------------------------------------------------
 # macOS only gives this space back on reboot: swap files (/System/Volumes/VM) are dropped at

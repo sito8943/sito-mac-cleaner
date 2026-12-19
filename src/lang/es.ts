@@ -73,6 +73,7 @@ export const es: Dictionary = {
   sectionSessions: "Sesiones de Claude Code y Codex",
   sectionTrash: "Papelera (se vacía con Finder)",
   sectionChat: "Apps de chat (solo tamaño; se limpian desde la app)",
+  sectionLarge: "Carpetas grandes (solo tamaño; revísalas a mano)",
   sectionReboot: "Solo se libera reiniciando el Mac (swap y temporales)",
   dismiss: "Cerrar",
   errorScriptNotFound: "No encuentro disk-clean dentro de la app.",
