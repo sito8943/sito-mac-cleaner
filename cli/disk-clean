@@ -426,11 +426,20 @@ selected() {
   case "$ONLY" in *",$1,"*) return 0 ;; *) return 1 ;; esac
 }
 
+# terminal suffix for an item note. A function, not an inline $(case ...): bash 3.2 reads the
+# pattern's ")" as the end of the command substitution
+note_suffix() {
+  case "$1" in
+    app-bundle) echo '  (contains an app, will be skipped)' ;;
+    close-app) echo '  (quit that app first)' ;;
+  esac
+}
+
 run_item() {
   local i=$1
   case "${I_KIND[i]}" in
     rm)
-      printf '  %-8s %s%s\n' "$(human "${I_BYTES[i]}")" "${I_LABEL[i]}" "$(case "${I_NOTE[i]}" in app-bundle) echo '  (contains an app, will be skipped)' ;; close-app) echo '  (quit that app first)' ;; esac)"
+      printf '  %-8s %s%s\n' "$(human "${I_BYTES[i]}")" "${I_LABEL[i]}" "$(note_suffix "${I_NOTE[i]}")"
       [ "$MODE" = dry ] || printf '%s\n' "${I_DATA[i]}" | remove_paths
       # codex keeps one folder per day; drop the ones the removal emptied
       [ "$MODE" = dry ] || [ "${I_ID[i]}" != sessions-codex ] || find "$CX/sessions" -mindepth 1 -type d -empty -delete
