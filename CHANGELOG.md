@@ -4,6 +4,31 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-19
+
+### Added
+
+- App data that comes back on its own, in a new section: VS Code's webview
+  cache and the state of folders that no longer exist, Discord's cache and old
+  versions, old Battle.net builds and caches, Puppeteer's headless Chrome and
+  Claude desktop's VM. Each is skipped while its app is running. (767da8d)
+- Leftovers of uninstalled games: EVE Online's cache and Steam game folders no
+  installed game uses. Blizzard folders with only `BlizzardBrowser.app` are
+  reported. These start unticked, and a plain CLI run skips them unless they
+  are named with `--only`. (767da8d)
+- Size-only sections for browser site data and installed Steam games, plus
+  VMware VMs, the `~/Library/Application Support` total and Time Machine local
+  snapshots. The Large folders section explains how macOS Storage counts them
+  under Documents and Applications. (767da8d)
+- Cargo's registry, rustup toolchains other than the default one, Maven's
+  `~/.m2` and `~/.android/cache`. Docker's disk image, the Android SDK,
+  emulators and `~/Downloads` are reported by size. (bd68545)
+
+### Fixed
+
+- The log no longer ends every deleted item with raw script text: the bash 3.2
+  the app runs misread an inline `case`. (63f8883)
+
 ## [0.7.0] - 2026-12-16
 
 ### Added
@@ -113,6 +138,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - English and Spanish UI for the window and tray menu.
 - macOS DMG builds and Homebrew cask publishing workflows.
 
+[0.8.0]: https://github.com/sito8943/sito-mac-cleaner/releases/tag/v0.8.0
 [0.7.0]: https://github.com/sito8943/sito-mac-cleaner/releases/tag/v0.7.0
 [0.6.0]: https://github.com/sito8943/sito-mac-cleaner/releases/tag/v0.6.0
 [0.5.0]: https://github.com/sito8943/sito-mac-cleaner/releases/tag/v0.5.0
