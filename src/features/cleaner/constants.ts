@@ -23,6 +23,8 @@ export const ITEM_NOTE = {
   APP_BUNDLE: "app-bundle",
   /** Descargas de un actualizador: conviene cerrar esa app antes. */
   CLOSE_APP: "close-app",
+  /** Caro de recuperar o un huérfano deducido: no se marca por defecto. */
+  CONFIRM: "confirm",
 } as const;
 
 // Claves de sección que imprime cli/disk-clean (SECTIONS en el script).
@@ -37,7 +39,12 @@ export const SECTION = {
   BACKUPS: "backups",
   SESSIONS: "sessions",
   TRASH: "trash",
+  APPS: "apps",
+  ORPHANS: "orphans",
+  BROWSER: "browser",
+  GAMES: "games",
   CHAT: "chat",
+  LARGE: "large",
   REBOOT: "reboot",
 } as const;
 

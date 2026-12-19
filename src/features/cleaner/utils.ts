@@ -124,6 +124,9 @@ export function manualScript(
       if (item.note === ITEM_NOTE.CLOSE_APP) {
         lines.push(`# ${t("manualCloseApp")}`);
       }
+      if (item.note === ITEM_NOTE.CONFIRM) {
+        lines.push(`# ${t("manualConfirm")}`);
+      }
       lines.push(...commands);
     }
     blocks.push(lines.join("\n"));

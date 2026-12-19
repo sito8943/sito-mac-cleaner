@@ -9,7 +9,7 @@ import {
 
 import { CleanItem, ScanResult } from "@/shared/models";
 import { CleanerManager } from "@/features/cleaner/managers/CleanerManager";
-import { PHASE, Phase, SECTION } from "@/features/cleaner/constants";
+import { ITEM_NOTE, PHASE, Phase, SECTION } from "@/features/cleaner/constants";
 import { SectionGroup } from "@/features/cleaner/types";
 import {
   groupBySection,
@@ -20,9 +20,18 @@ import {
 import { CleanerContext } from "./context";
 import { CleanerContextValue } from "./types";
 
-/** Lo que haría el dry run: todo lo limpiable, marcado. */
+/** «Marcar todo»: todo lo limpiable. */
 function allCleanableIds(result: ScanResult): Set<string> {
   return new Set(result.items.filter(isCleanable).map((item) => item.id));
+}
+
+/** Tras analizar: lo limpiable menos lo que pide confirmación (huérfanos, VM de Claude). */
+function defaultIds(result: ScanResult): Set<string> {
+  return new Set(
+    result.items
+      .filter((item) => isCleanable(item) && item.note !== ITEM_NOTE.CONFIRM)
+      .map((item) => item.id),
+  );
 }
 
 export function CleanerProvider({ children }: { children: ReactNode }) {
@@ -40,7 +49,7 @@ export function CleanerProvider({ children }: { children: ReactNode }) {
     try {
       const result = await managerRef.current.scan();
       setScan(result);
-      setSelected(allCleanableIds(result));
+      setSelected(defaultIds(result));
       return result;
     } catch (e) {
       setError(translateError(String(e)));

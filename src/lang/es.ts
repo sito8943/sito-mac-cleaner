@@ -55,9 +55,12 @@ export const es: Dictionary = {
     "Contiene una app: la terminal necesita el permiso Gestión de apps (o bórralo desde el Finder).",
   noteAppBundle:
     "Contiene una app: macOS solo deja borrarla con el permiso de Gestión de apps, así que se saltará. Bórrala desde Finder o da el permiso en Ajustes del Sistema > Privacidad y seguridad.",
-  manualCloseApp: "Descargas de un actualizador: cierra esa app antes.",
+  manualCloseApp: "La app puede estar escribiendo aquí: ciérrala antes.",
   noteCloseApp:
-    "Descargas de un actualizador (VS Code, Linear…): cierra esa app antes de limpiar, por si está escribiendo aquí.",
+    "La app puede estar escribiendo aquí (VS Code, Discord, un actualizador…): ciérrala antes de limpiar. Los datos de una app se saltan mientras esté abierta.",
+  manualConfirm: "Revísalo antes: cuesta recuperarlo o es un resto deducido.",
+  noteConfirm:
+    "No se marca por defecto: cuesta recuperarlo (se descarga de nuevo) o es un resto que el script dedujo. Revísalo antes de limpiar.",
   sizeUnknown: "El script no puede estimar cuánto libera",
   sizeAtMost:
     "Tamaño total del store: el prune solo borra lo que ningún proyecto usa, así que libera como mucho esto",
@@ -72,7 +75,15 @@ export const es: Dictionary = {
   sectionBackups: "Backups del VPS",
   sectionSessions: "Sesiones de Claude Code y Codex",
   sectionTrash: "Papelera (se vacía con Finder)",
+  sectionApps: "Datos de apps que se regeneran solos (cierra la app antes)",
+  sectionOrphans: "Restos de apps y juegos desinstalados (revísalos antes)",
+  sectionBrowser:
+    "Datos de sitios del navegador (solo tamaño; bórralos desde sus ajustes)",
+  sectionGames:
+    "Juegos instalados (solo tamaño; desinstálalos desde su launcher)",
   sectionChat: "Apps de chat (solo tamaño; se limpian desde la app)",
+  sectionLarge:
+    "Carpetas grandes (solo tamaño). El Almacenamiento de macOS las cuenta en Documentos, y Application Support en Aplicaciones",
   sectionReboot: "Solo se libera reiniciando el Mac (swap y temporales)",
   dismiss: "Cerrar",
   errorScriptNotFound: "No encuentro disk-clean dentro de la app.",
